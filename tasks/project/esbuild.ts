@@ -1,5 +1,6 @@
 import esbuild from "esbuild";
 import { htmlPlugin } from "@craftamap/esbuild-plugin-html";
+import { readFile, writeFile } from "node:fs/promises";
 
 const options: esbuild.BuildOptions = {
   entryPoints: ["./src/index.tsx"],
@@ -23,4 +24,15 @@ const options: esbuild.BuildOptions = {
   ],
 };
 
-esbuild.build(options).catch(() => process.exit(1));
+esbuild
+  .build(options)
+  .then(async () => {
+    const file = new URL("./dist/esbuild/index.html", import.meta.url);
+    const data = await readFile(file, "utf-8");
+    const newData = data.replaceAll(
+      "<script",
+      '<script nonce="{{NONCE_VALUE}}"',
+    );
+    await writeFile(file, newData);
+  })
+  .catch(() => process.exit(1));

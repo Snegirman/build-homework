@@ -37,7 +37,7 @@ export default {
         const scripts = files.js
           .map(
             ({ fileName }) =>
-              `<script type="module" src="${publicPath}${fileName}"></script>`,
+              `<script nonce={{NONCE_VALUE}} type="module" src="${publicPath}${fileName}"></script>`,
           )
           .join("\n");
 

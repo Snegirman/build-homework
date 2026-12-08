@@ -14,6 +14,21 @@ const config: Configuration = {
       templateContent: `<div id="root"></div>`,
     }),
     new RsdoctorWebpackPlugin(),
+    {
+      apply(compiler) {
+        compiler.hooks.compilation.tap("CspNonce", (compilation) => {
+          HtmlWebpackPlugin.getHooks(compilation).alterAssetTags.tap(
+            "CspNonce",
+            (data) => {
+              for (const script of data.assetTags.scripts) {
+                script.attributes.nonce = "{{NONCE_VALUE}}";
+              }
+              return data;
+            },
+          );
+        });
+      },
+    },
   ],
   output: {
     path: path.resolve(import.meta.dirname, "./dist/webpack"),
